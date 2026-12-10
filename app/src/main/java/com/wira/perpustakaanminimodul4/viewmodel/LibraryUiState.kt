@@ -6,7 +6,7 @@ data class LibraryUiState(
     val books: List<Book> = emptyList(),
     val searchQuery: String = "",
     val favoriteIds: Set<String> = emptySet(),
-    val onlyAvailable: Boolean = false // latihan H.2
+    val onlyAvailable: Boolean = false
 ) {
     val visibleBooks: List<Book>
         get() = books.filter { book ->

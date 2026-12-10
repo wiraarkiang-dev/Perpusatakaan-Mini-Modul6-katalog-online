@@ -13,12 +13,11 @@ class LibraryViewModel : ViewModel() {
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
     fun updateSearchQuery(query: String) {
-        _uiState.update { it.copy(searchQuery = query) }
+        _uiState.update { current -> current.copy(searchQuery = query) }
     }
 
-    // latihan H.2
     fun setOnlyAvailable(value: Boolean) {
-        _uiState.update { it.copy(onlyAvailable = value) }
+        _uiState.update { current -> current.copy(onlyAvailable = value) }
     }
 
     fun toggleFavorite(bookId: String) {
