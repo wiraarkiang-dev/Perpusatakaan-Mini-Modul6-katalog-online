@@ -19,13 +19,15 @@ fun BookListScreen(
     onQueryChange: (String) -> Unit,
     onOnlyAvailableChange: (Boolean) -> Unit,
     onBookClick: (String) -> Unit,
-    onToggleFavorite: (String) -> Unit
+    onToggleFavorite: (String) -> Unit,
+    onAddBook: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         Text("Katalog Buku", style = MaterialTheme.typography.headlineSmall)
+        Button(onClick = onAddBook) { Text("+ Tambah Buku") }
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onQueryChange,
@@ -39,15 +41,15 @@ fun BookListScreen(
         }
         Text("${books.size} buku ditemukan")
         if (books.isEmpty()) {
-            Text("Tidak ada buku yang sesuai pencarian.")
+            Text("Belum ada buku atau hasil pencarian kosong.")
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(items = books, key = { it.id }) { book ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                items(books, key = { it.id }) { book ->
+                    Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp)) {
                             Text(book.title, style = MaterialTheme.typography.titleMedium)
-                            Text("${book.author} • ${book.category} • stok: ${book.stock}")
-                            Button(onClick = { onBookClick(book.id) }) { Text("Lihat Detail") }
+                            Text("${book.author} | ${book.category} | stok ${book.stock}")
+                            Button(onClick = { onBookClick(book.id) }) { Text("Detail / Edit") }
                             Button(onClick = { onToggleFavorite(book.id) }) {
                                 Text(if (book.id in favoriteIds) "Hapus Favorit" else "Tambah Favorit")
                             }
