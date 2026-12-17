@@ -29,19 +29,29 @@ import com.wira.perpustakaanminimodul4.ui.FavoritesScreen
 import com.wira.perpustakaanminimodul4.ui.HomeScreen
 import com.wira.perpustakaanminimodul4.viewmodel.LibraryViewModel
 import com.wira.perpustakaanminimodul4.viewmodel.LibraryViewModelFactory
+// MODUL 6
+import com.wira.perpustakaanminimodul4.data.remote.RemoteCatalogRepository
+import com.wira.perpustakaanminimodul4.ui.OnlineBookDetailScreen
+import com.wira.perpustakaanminimodul4.ui.OnlineCatalogScreen
+import com.wira.perpustakaanminimodul4.viewmodel.OnlineCatalogViewModel
+import com.wira.perpustakaanminimodul4.viewmodel.OnlineCatalogViewModelFactory
 
 private const val HOME = "home"
 private const val CATALOG = "catalog"
 private const val FAVORITES = "favorites"
 private const val DETAIL = "detail/{bookId}"
 private const val FORM = "form?bookId={bookId}"
+// MODUL 6
+private const val ONLINE = "online"
+private const val ONLINE_DETAIL = "online-detail/{workId}"
 
 private data class MainTab(val route: String, val label: String, val marker: String)
 
 private val mainTabs = listOf(
     MainTab(HOME, "Beranda", "B"),
     MainTab(CATALOG, "Katalog", "K"),
-    MainTab(FAVORITES, "Favorit", "F")
+    MainTab(FAVORITES, "Favorit", "F"),
+    MainTab(ONLINE, "Online", "O") // MODUL 6
 )
 
 @Composable
@@ -52,6 +62,14 @@ fun LibraryApp() {
     }
     val vm: LibraryViewModel = viewModel(factory = LibraryViewModelFactory(repository))
     val state by vm.uiState.collectAsStateWithLifecycle()
+
+    // MODUL 6
+    val remoteRepository = remember { RemoteCatalogRepository.create() }
+    val onlineVm: OnlineCatalogViewModel = viewModel(
+        factory = OnlineCatalogViewModelFactory(remoteRepository)
+    )
+    val onlineState by onlineVm.uiState.collectAsStateWithLifecycle()
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -113,6 +131,27 @@ fun LibraryApp() {
                         onRemoveFavorite = vm::toggleFavorite
                     )
                 }
+                // MODUL 6: daftar dan detail online
+                composable(ONLINE) {
+                    OnlineCatalogScreen(
+                        state = onlineState,
+                        onQueryChange = onlineVm::updateQuery,
+                        onSearch = onlineVm::searchBooks,
+                        onBookClick = { navController.navigate("online-detail/$it") }
+                    )
+                }
+                composable(
+                    ONLINE_DETAIL,
+                    arguments = listOf(navArgument("workId") { type = NavType.StringType })
+                ) { entry ->
+                    val workId = entry.arguments?.getString("workId")
+                    val selected = onlineState.books.firstOrNull { it.workId == workId }
+                    OnlineBookDetailScreen(
+                        book = selected,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                // Detail lokal (Room)
                 composable(
                     DETAIL,
                     arguments = listOf(navArgument("bookId") { type = NavType.StringType })
@@ -128,6 +167,7 @@ fun LibraryApp() {
                         onToggleFavorite = vm::toggleFavorite
                     )
                 }
+                // Form tambah dan edit lokal (Room)
                 composable(
                     FORM,
                     arguments = listOf(navArgument("bookId") {
